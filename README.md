@@ -2,6 +2,9 @@
 
 A simple Python application that demonstrates Vector Search, Keyword Search, and Hybrid Search using MongoDB Atlas and Voyage AI embeddings.
 
+**Data Source:**
+This demo uses the [Kaggle IMDB Movies Dataset](https://www.kaggle.com/datasets/ashirwadsangwan/imdb-dataset-of-50k-movie-reviews) as the primary data source. The dataset is loaded into a MongoDB collection for search and embedding operations. You can use your own dataset, but the provided scripts and examples assume the IMDB movies data from Kaggle.
+
 ## Features
 
 - **Vector Search**: Semantic search using Voyage AI `voyage-3-large` embeddings
@@ -12,9 +15,9 @@ A simple Python application that demonstrates Vector Search, Keyword Search, and
 
 - Python 3.8 or higher
 - MongoDB Atlas cluster with:
-  - Sample dataset `sample_mflix.movies` (or your own collection)
-  - Vector search index named `hybrid-vector-search` on `plot_embedding_voyage_3_large` field
-  - Full-text search index named `hybrid-full-text-search` on `title` field
+  - Your own collection (e.g., IMDB movies from Kaggle) or the sample dataset `sample_mflix.movies`
+  - Vector search index named `hybrid-vector-search` on the embedding field (e.g., `overview_embedding`)
+  - Full-text search index named `hybrid-full-text-search` on the `title` field
 - Voyage AI API key
 
 ## Setup Instructions
@@ -36,14 +39,29 @@ pip install -r requirements.txt
 
 ### 3. Configure Environment Variables
 
-Edit the `.env` file and add your MongoDB connection string:
+Edit the `.env` file and add your MongoDB connection strings and collection info. Example:
 
 ```env
+# Voyage AI
 VOYAGE_API_KEY=your_voyage_api_key_here
+
+# MongoDB Atlas (for demo/sample)
 MONGODB_URI=your_mongodb_connection_string_here
 DATABASE_NAME=sample_mflix
 COLLECTION_NAME=movies
+
+# IMDB Kaggle Movies (main data)
+IMDB_MONGODB_URI=your_local_or_atlas_connection_string
+IMDB_DATABASE_NAME=movies
+IMDB_COLLECTION_NAME=imdb_movies
+
+EMBEDDING_MODEL=voyage-3-large
+RERANKING_MODEL=voyage-3-large-reranker
 ```
+
+> **Note:**
+> - The main scripts and embedding generation use the IMDB Kaggle dataset (`IMDB_DATABASE_NAME=movies`, `IMDB_COLLECTION_NAME=imdb_movies`).
+> - The sample_mflix database/collection is only for quick demo/testing.
 
 ### 4. Run the Application
 
@@ -52,6 +70,7 @@ python search_app.py
 ```
 
 ## Usage
+
 
 When you run the application, it will prompt you to enter a search query. For example:
 
@@ -73,7 +92,7 @@ The application will then execute:
   "fields": [
     {
       "type": "vector",
-      "path": "plot_embedding_voyage_3_large",
+      "path": "overview_embedding",  // or your embedding field
       "numDimensions": 1024,
       "similarity": "cosine"
     }
@@ -127,6 +146,7 @@ MIT
 
 ## Implementation
 
+
 This repository contains the following main files for the demo application:
 
 - **search_app.py**: Main entry point. Handles user input, runs vector, keyword, and hybrid search, and prints results.
@@ -149,3 +169,6 @@ Located in the `scripts/` directory:
   - **fix_int4_embeddings.py**: Fixes int4 embedding issues.
 
 See the comments in each file for more details on usage and customization.
+## Data Preparation
+
+To use the Kaggle IMDB dataset, download it from Kaggle and use the provided scripts in `scripts/setup/` to import the data into your MongoDB instance and generate embeddings. See the script comments for details.
